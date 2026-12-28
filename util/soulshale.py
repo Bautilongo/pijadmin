@@ -8,18 +8,20 @@ from util import util
 BASE_DIR = util.get_base_dir()
 
 def get_stables() -> dict:
-    res = requests.post(
-        'https://api.github.com/graphql',
+    res = requests.get(
+        'https://api.github.com/repos/hthoene/soulshale/releases',
+        params={'per_page': 100},
         headers={
-            'Authorization': 'Bearer TOKEN',
             'User-Agent': 'PIJadmin',
-            'Accept': 'application/json'
+            'Accept': 'application/vnd.github+json'
         },
-        json={'query': 'query { repository(owner: "hthoene", name: "soulshale") { releases(first: 100, orderBy: {field: CREATED_AT, direction: DESC}) {nodes { tagName name isPrerelease url } } } }'},
         timeout=10
-    ).json()
+    )
+    res.raise_for_status()
+    # REST has no orderBy parameter, so newest-first is enforced here
+    nodes = sorted(res.json(), key=lambda release: release['created_at'], reverse=True)
 
-    releases = {name: url for name, url in [(release['tagName'], release['url']) for release in res['data']['repository']['releases']['nodes']] if r.match(r'v\d+\.\d+\.\d+', name)}
+    releases = {name: url for name, url in [(release['tag_name'], release['html_url']) for release in nodes] if r.match(r'v\d+\.\d+\.\d+', name)}
     if not releases:
         raise Exception('Failed to fetch Soulshale releases')
     return releases

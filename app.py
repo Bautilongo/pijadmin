@@ -355,7 +355,7 @@ def handle_join_room(data):
         return
     
     join_room(server_name)
-    print(f'Cliente {request.sid} se uniÃ³ a la sala del servidor: {server_name}') # type: ignore
+    print(f'Cliente {request.sid} se unió a la sala del servidor: {server_name}') # type: ignore
 
     emitir_estado_servidor(server_name, process.get(server_name))
 
@@ -398,7 +398,7 @@ def handle_start(data):
             if java_ == True:
                 return {'status': 'error', 'message': 'Custom installation is not implemented yet'}
             if java_[1] is None:
-                return {'status': 'installation_needed', 'message': f'java SDK v{java_[0]} needs to be installed', 'java_version': java_[0]}  # pedir confirmaciÃ³n de instalaciÃ³n
+                return {'status': 'installation_needed', 'message': f'java SDK v{java_[0]} needs to be installed', 'java_version': java_[0]}  # pedir confirmación de instalación
             if java_[1] is not None:
                 if not java_[1].exists():
                     return {'status': 'error', 'message': f'Java path {java_[1]} does not exist'}
@@ -406,7 +406,7 @@ def handle_start(data):
         else:
             start_soulshale_server(server_name)
     else:
-        clients_emit('console_output', {'data': '[Dashboard] El servidor ya estaba en ejecuciÃ³n.\n'}, server_name)
+        clients_emit('console_output', {'data': '[Dashboard] El servidor ya estaba en ejecución.\n'}, server_name)
         return {'status': 'error', 'message': 'server was already in execution'}
 
 def start_soulshale_server(server_name):
@@ -469,7 +469,7 @@ def confirm_start(server_name, java_path):
     monitor = {server_name: psutil.Process(proc.pid)}
     emitir_estado_servidor(server_name, proc)
     
-    # Usar la funciÃ³n propia de SocketIO para tareas en segundo plano
+    # Usar la función propia de SocketIO para tareas en segundo plano
     socketio.start_background_task(stream_server_logs, server_name, proc)
     socketio.start_background_task(transmitir_metricas, server_name, proc)
 
@@ -488,7 +488,7 @@ def stop_server(data):
 
     server_process = process[server_name]
     if server_process is None or server_process.poll() is not None: # type: ignore
-        clients_emit('console_output', {'data': '[Dashboard] No hay servidor en ejecuciÃ³n.\n'}, server_name)
+        clients_emit('console_output', {'data': '[Dashboard] No hay servidor en ejecución.\n'}, server_name)
         emitir_estado_servidor(server_name, server_process)
         return
 
