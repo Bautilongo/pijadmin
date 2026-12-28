@@ -37,7 +37,7 @@ PIJAdmin is a desktop dashboard that simplifies hosting and managing Minecraft s
    cd pijadmin
    ```
 
-2. **Install dependencies** > ⚠️ Installation is still a work in progress.
+2. **Install dependencies**
     ```bash
     pip install -r requirements.txt
     ```
