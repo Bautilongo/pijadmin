@@ -26,7 +26,7 @@ def check_sha1(path: Path, expected: str) -> bool:
 
 def get_version(v:str, *, download:bool=False):
     url = f'https://launchermeta.mojang.com/mc/game/version_manifest.json'
-    r = requests.get(url).json()['versions']
+    r = requests.get(url, timeout=10).json()['versions']
 
     new_url = None
     for version in r:
@@ -36,7 +36,7 @@ def get_version(v:str, *, download:bool=False):
 
     if not new_url:
         raise Exception('invalid version')
-    r = requests.get(new_url)
+    r = requests.get(new_url, timeout=10)
     if not r.ok:
         if r.status_code == 502 or r.status_code == 500:
             raise Exception('Mojang servers unavailable')

@@ -2,7 +2,7 @@ import re
 import shutil
 import tempfile
 import configparser
-from util import util, vanilla, paper
+from util import util, vanilla, paper, soulshale
 from util.err import ServerCreationError
 from pathlib import Path
 
@@ -21,7 +21,10 @@ def create_server(name:str, version:str, software:str):
         elif software == 'v': # for vanilla servers...
             r = vanilla.get_version(version, download=True)
             check_checksum = util.check_sha1
-
+        elif software == 'ss': # for soulshale servers...
+            r = soulshale.get_lastest_build(version, download=True)
+            check_checksum = util.check_sha256
+            target = server / 'server.exe'
         util.download(r[0], target) # type: ignore
 
         if not check_checksum(target, r[1]): # type: ignore
@@ -39,7 +42,7 @@ def new_server(name, version, software):
         raise ServerCreationError('invalid_name', 'Ther server name is invalid', 400)
     if not re.fullmatch(r'^(1|26)\.\d+(\.\d+)?$', version):
         raise ServerCreationError('invalid_version', 'The passed version is invalid', 400)
-    if not software in ['vanilla', 'paper', 'spigot', 'forge', 'neoforge', 'fabric']:
+    if not software in ['vanilla', 'paper', 'spigot', 'forge', 'neoforge', 'fabric', 'soulshale']:
         raise ServerCreationError('invalid_software', 'The passed software is invalid', 400)
 
     if software == 'vanilla':
@@ -73,7 +76,22 @@ def new_server(name, version, software):
         else:
             raise ServerCreationError('unexpected_error', 'An unexpected error occured, try again later or contact a developer', 500)
 
-def change_server_version(server_name, new_version):
+    elif software == 'soulshale':
+        result = create_server(name, version, 'ss')
+        if len(result[0]) == 64:
+            util.create_conf_file(name, version, software='soulshale', sha=result[0], build_id=0) # type: ignore
+            return 1
+        message = str(result)
+        if 'duplicated' in message.lower(): # type: ignore
+            raise ServerCreationError('duplicated_name', "Server's name is duplicated!", 409)
+        if 'version' in message.lower(): # type: ignore
+            raise ServerCreationError('invalid_version', 'The passed version is invalid', 400)
+        if 'soulshale' in message.lower(): # type: ignore
+            raise ServerCreationError('github_errors', 'Github servers are unavailable, try again later', 502)
+        else:
+            raise ServerCreationError('unexpected_error', 'An unexpected error occured, try again later or contact a developer', 500)
+        
+def change_server_version(server_name, new_version): # TODO
     if not re.fullmatch(r'^[A-Za-z0-9_-]{3,20}$', server_name):
         raise ServerCreationError('invalid_name', 'Ther server name is invalid', 400)
     if not re.fullmatch(r'^(1|26)\.\d+(\.\d+)?$', new_version):

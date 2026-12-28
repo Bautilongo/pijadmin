@@ -1082,6 +1082,64 @@ footer {
     margin-top: 4px;
 }
 
+/* Form Stages */
+.form-stage {
+    display: block;
+}
+
+.form-stage[hidden] {
+    display: none;
+}
+
+.new-server-form select {
+    width: 100%;
+    background: var(--pill);
+    color: var(--text-primary);
+    border: 1px solid var(--pill-border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 0.88rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+}
+
+.new-server-form select:hover {
+    border-color: var(--text-dim);
+    background-color: #171719;
+}
+
+.new-server-form select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.16);
+}
+
+.new-server-form select option {
+    background: var(--surface);
+    color: var(--text-primary);
+}
+
+/* Custom Select - Version Categories */
+.custom-select-category {
+    list-style: none;
+    padding: 12px 10px 6px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 8px;
+    margin-bottom: 2px;
+    border-top: 1px solid var(--pill-border);
+}
+
+.custom-select-category:first-child {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 6px;
+}
+
 @media (max-width: 780px) {
     body {
         padding: 14px;
@@ -1174,6 +1232,10 @@ footer {
 
     #cmdInput + button {
         margin-left: 0;
+        width: 100%;
+    }
+
+    .new-server-form .form-stage select {
         width: 100%;
     }
 }

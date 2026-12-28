@@ -14,7 +14,7 @@ jar_path = SERVERS_DIR / 'server.jar'
 
 def get_lastest_build(v:str, *, download:bool=False):
     url = f'https://fill.papermc.io/v3/projects/paper/versions/{v}/builds/latest'
-    r = requests.get(url)
+    r = requests.get(url, timeout=10)
 
     if not r.ok:
         if r.status_code == 502 or r.status_code == 500:
