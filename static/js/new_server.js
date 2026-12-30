@@ -264,6 +264,14 @@ HTMLDialogElement.prototype.close = function () {
   return nativeClose.call(this);
 };
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+=======
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
 // Stage management
 const goToStage = async (stageNumber) => {
   currentStageInput.value = stageNumber;
@@ -323,7 +331,15 @@ const loadVersionsForSoftware = async () => {
     } else {
       optionsList.push({
         id: 'version-empty',
+<<<<<<< Updated upstream
         label: 'No versions available',
+=======
+<<<<<<< HEAD
+        label: t('new_server.no_versions'),
+=======
+        label: 'No versions available',
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
         value: ''
       });
     }
@@ -333,7 +349,15 @@ const loadVersionsForSoftware = async () => {
     console.error('Error loading versions:', err);
     versionSelect.updateOptions([{
       id: 'version-error',
+<<<<<<< Updated upstream
       label: 'Error loading versions',
+=======
+<<<<<<< HEAD
+      label: t('new_server.versions_error'),
+=======
+      label: 'Error loading versions',
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
       value: ''
     }]);
   } finally {
@@ -342,6 +366,10 @@ const loadVersionsForSoftware = async () => {
 };
 
 btnNextStage.addEventListener('click', async (e) => {
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+>>>>>>> Stashed changes
   e.preventDefault();
   
   const name = form.name.value.trim();
@@ -374,6 +402,45 @@ btnPrevStage.addEventListener('click', (e) => {
   goToStage(1);
 });
 
+<<<<<<< Updated upstream
+=======
+>>>>>>> Stashed changes
+form.addEventListener('submit', async (e) => {
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+  e.preventDefault();
+  
+  const name = form.name.value.trim();
+  if (!name) {
+    form.name.reportValidity();
+    return;
+  }
+  
+  if (!hiddenSoftware.value) {
+    hiddenSoftware.setCustomValidity(t('new_server.select_a_software'));
+    hiddenSoftware.reportValidity();
+    softwareSelect.open();
+    return;
+  }
+  
+  const software = hiddenSoftware.value;
+  if (software === 'spigot') {
+    VanillaSwal.fire({
+      title: t('new_server.cannot_create_server'),
+      text: t('new_server.spigot'),
+    });
+    return;
+  }
+  
+  await goToStage(2);
+});
+
+btnPrevStage.addEventListener('click', (e) => {
+  e.preventDefault();
+  goToStage(1);
+});
+
+>>>>>>> Stashed changes
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
@@ -397,8 +464,23 @@ form.addEventListener('submit', async (e) => {
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
       VanillaSwal.fire({
+<<<<<<< Updated upstream
         title: t('new_server.cannot_create_server'),
         text: body.message || t('new_server.unexpected_error'),
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+        title: t('new_server.cannot_create_server'), // No se pudo crear el servidor
+        text: body.message || t('new_server.unexpected_error'), // Ha ocurrido un error inesperado.
+=======
+        title: t('new_server.cannot_create_server'),
+        text: errorText(body),
+>>>>>>> Stashed changes
+=======
+        title: t('new_server.cannot_create_server'),
+        text: body.message || t('new_server.unexpected_error'),
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
       })
       return;
     }

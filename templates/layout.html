@@ -14,7 +14,7 @@
     {% endblock %}
 </head>
 <body>
-    <a class="project-identity" href="{{ url_for('pages.index') }}" aria-label="Ir al inicio de PIJadmin">
+    <a class="project-identity" href="{{ url_for('pages.index') }}" aria-label="{{ t('nav.home') }}">
 
         {% if not sfw_mode %}
         <img class="project-identity-logo" src="{{ url_for('static', filename='icons/logo.svg') }}" alt="PIJadmin">

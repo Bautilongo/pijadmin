@@ -148,10 +148,10 @@
     ensureHelperStyles();
 
     const {
-      title = 'Confirmar accion',
+      title = t('modal.title'),
       text = '',
-      confirmText = 'Aceptar',
-      cancelText = 'Cancelar',
+      confirmText = t('modal.accept'),
+      cancelText = t('modal.cancel'),
       showCancelButton = true,
       allowOutsideClick = true,
       confirmButtonClass = 'btn btn-primary',
@@ -160,10 +160,10 @@
       type = null,
       selectOptions = [],
       selectLabel = '',
-      selectPlaceholder = 'Selecciona una opcion',
+      selectPlaceholder = t('modal.select_placeholder'),
       selectValue = '',
       selectRequired = true,
-      selectValidationMessage = 'Selecciona una opcion para continuar.'
+      selectValidationMessage = t('modal.select_required')
     } = options;
 
     const resolvedType = type || modalType;
@@ -208,7 +208,7 @@
       if (resolvedType === 'select') {
         const labelEl = document.createElement('label');
         labelEl.className = 'vanilla-modal-label';
-        labelEl.textContent = selectLabel || 'Seleccion';
+        labelEl.textContent = selectLabel || t('modal.select_label');
 
         const selectEl = document.createElement('select');
         selectEl.className = 'vanilla-modal-select';

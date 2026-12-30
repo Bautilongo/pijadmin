@@ -13,12 +13,24 @@
     },
     "nav": {
         "language": "Language",
-        "server_dashboard": "Dashboard of server ",
         "server": "Server",
         "options": "Options",
         "console": "Console",
         "about": "About",
-        "settings": "Settings"
+        "settings": "Settings",
+        "enable_sfw": "Enable SFW",
+        "disable_sfw": "Disable SFW",
+        "menu": "Menu",
+        "home": "Go to PIJadmin home"
+    },
+    "modal": {
+        "title": "Confirm action",
+        "accept": "OK",
+        "cancel": "Cancel",
+        "close": "Close",
+        "select_label": "Selection",
+        "select_placeholder": "Select an option",
+        "select_required": "Select an option to continue."
     },
     "new_server": {
         "create_new_server": "Create new server",
@@ -31,15 +43,52 @@
         "create_server": "Create server",
         "creating_server": "Creating server...",
         "cannot_create_server": "Couldn't create the server",
-        "unexpected_error": "An unexpected error occured.",
         "continue": "Continue",
         "select_a_software": "Select a software to continue",
         "spigot": "Cannot use spigot: it's crap!",
         "check_internet_connection": "Couldn't connect to the server. Check your internet connection and try again.",
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+        "configure": "Configure"
+=======
+        "configure": "Configure",
+        "next": "Next",
+        "back": "Back",
+        "loading": "Loading...",
+        "name_hint": "Use 3 to 20 characters: letters, numbers, _ or -",
+        "name_placeholder": "my-server",
+        "no_versions": "No versions available",
+        "versions_error": "Error loading versions"
+    },
+    "errors": {
+        "duplicated_name": "A server with that name already exists.",
+        "invalid_name": "The server name is invalid.",
+        "invalid_version": "The selected version is invalid.",
+        "invalid_software": "The selected software is invalid.",
+        "checksum_mismatch": "The downloaded server executable is invalid, corrupt or was modified. Please try again.",
+        "mojang_error": "Mojang servers are unavailable. Try again later.",
+        "paper_error": "Paper servers are unavailable. Try again later.",
+        "github_errors": "GitHub servers are unavailable. Try again later.",
+        "unexpected_error": "An unexpected error occurred. Try again later or contact a developer.",
+        "unexpected_detail": "An unexpected error occurred: {detail}",
+        "missing_jar": "The server's server.jar file was not found.",
+        "custom_java": "Custom Java installations are not available yet.",
+        "java_path_missing": "The Java path {path} does not exist.",
+        "java_install_failed": "The Java installation couldn't be completed.",
+        "already_running": "The server was already running."
+>>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
         "configure": "Configure",
         "next": "Next",
         "back": "Back",
         "loading": "Loading..."
+<<<<<<< Updated upstream
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
     },
     "server": {
         "control": "Server control",
@@ -60,6 +109,43 @@
         "note": "Note: you need to restart your server for these settings to take effect",
         "turn_off": "Turn off server",
         "turn_off_confirmation": "Are you sure you want to turn off the server?",
-        "server_stopped": "\n[Server stopped]\n"
+        "turn_off_yes": "Yes, turn off",
+        "server_stopped": "\n[Server stopped]\n",
+        "send": "Send",
+        "save": "Save",
+        "saving": "Saving...",
+        "properties_error": "Couldn't update the properties",
+        "properties_updated": "Properties updated",
+        "properties_updated_text": "The server properties were updated successfully.",
+        "starting_button": "Starting...",
+        "starting_console": "Starting server...\n",
+        "ready": "\n[Dashboard] Server ready! ({time}s)",
+        "start_error": "Couldn't start the server",
+        "java_needed": "To start your server on {version} you need to install Java SDK {java}",
+        "java_install_yes": "Install it for me",
+        "java_admin": "We need administrator permissions, please accept the permission request...",
+        "java_installing": "Installing Java...\n",
+        "java_installed": "Java installed successfully.\n",
+        "java_error": "Couldn't install Java: {message}",
+        "expose_title": "Expose to the internet",
+        "expose_text": "To let others connect to your server, you need to expose it to the internet. You can open the ports on your router or use a tunneling service like playit.gg.",
+        "more_info": "More information",
+        "change_version_title": "Change version",
+        "change_version_text": "Select the version you want to change your server to:",
+        "version_changed": "Version changed",
+        "version_changed_text": "The server version was changed to {version}.",
+        "change_version_error": "Couldn't change the version",
+        "change_software_title": "Change software",
+        "change_software_text": "Select the software you want to change your server to:",
+        "software_changed": "Software changed",
+        "software_changed_text": "The server software was changed to {software}.",
+        "change_software_error": "Couldn't change the software"
+    },
+    "console": {
+        "starting_file": "[Dashboard] Starting {file}...",
+        "already_running": "[Dashboard] The server was already running.",
+        "not_running": "[Dashboard] No server is running.",
+        "stopping": "[Dashboard] Stopping server...",
+        "command_error": "[Error sending command: {error}]"
     }
 }

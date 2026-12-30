@@ -204,8 +204,14 @@ body {
     color: var(--text-primary);
 }
 
-.nav-dropdown-option.active {
+.nav-dropdown-option.active,
+.nav-dropdown-option.is-selected {
     color: var(--text-primary);
+}
+
+/* hidden rather than removed, so both language names stay aligned */
+#nav-lang-options .nav-dropdown-option:not(.is-selected) img {
+    visibility: hidden;
 }
 
 .nav-dropdown-option .material-symbols-outlined {
@@ -257,9 +263,16 @@ body {
     letter-spacing: -0.01em;
     color: var(--text-primary);
     white-space: nowrap;
+    min-width: 0;
+}
+
+.nav-brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .brand-dot {
+    flex-shrink: 0;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -283,13 +296,25 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 18px;
+    gap: 6px;
+    padding: 0 12px;
     border-radius: var(--radius-pill);
     color: var(--text-muted);
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 500;
     transition: background var(--transition), color var(--transition);
+}
+
+.nav-link svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .nav-link:hover,
@@ -1269,8 +1294,96 @@ footer {
         margin-left: 0;
         width: 100%;
     }
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+=======
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
 
     .new-server-form .form-stage select {
         width: 100%;
     }
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+}
+
+/* Below this width the fixed title would cover the menu button, so the navbar moves under it */
+@media (max-width: 1240px) {
+    .nav-wrapper {
+        top: 76px;
+    }
+
+    .nav-inner {
+        width: min(630px, 100%);
+        padding-left: 70px;
+    }
+
+    .nav-menu-btn {
+        left: 0;
+        right: auto;
+    }
+
+    #nav-dropdown {
+        left: 0;
+        right: auto;
+    }
+
+    .nav-wrapper ~ .main-content {
+        padding-top: 130px;
+    }
+}
+
+@media (max-width: 780px) {
+    .nav-wrapper {
+        width: 100%;
+        top: 56px;
+        padding: 0 10px;
+    }
+
+    .nav-inner {
+        padding-left: 56px;
+    }
+
+    .nav-menu-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .nav-link {
+        gap: 4px;
+        padding: 0 4px;
+        font-size: 0.85rem;
+    }
+
+    .nav-settings-dropdown {
+        position: static;
+        min-width: 0;
+        margin-top: 4px;
+    }
+
+    .nav-wrapper ~ .main-content {
+        padding-top: 148px;
+    }
+}
+
+/* On phones the icon goes above its label, so the three links still fit */
+@media (max-width: 420px) {
+    .nav-link {
+        flex-direction: column;
+        height: 46px;
+        padding: 0;
+        font-size: 0.78rem;
+    }
+
+    .nav-wrapper ~ .main-content {
+        padding-top: 156px;
+    }
+>>>>>>> Stashed changes
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
 }
