@@ -1,183 +1,250 @@
 const form = document.getElementById('create-server-form');
-const hiddenSoftware = document.getElementById('software');
-const customSelect = document.querySelector('[data-custom-select]');
-const trigger = document.getElementById('software-trigger');
-const valueNode = document.getElementById('software-value');
-const listbox = document.getElementById('software-listbox');
-const options = Array.from(listbox.querySelectorAll('.custom-select-option'));
 
-let isOpen = false;
-let activeIndex = -1;
-let selectedIndex = -1;
-
-const isOptionDisabled = (option) => option.classList.contains('is-disabled') || option.getAttribute('aria-disabled') === 'true';
-const firstEnabledIndex = () => options.findIndex((option) => !isOptionDisabled(option));
-
-const setActiveIndex = (index) => {
-  options.forEach((option, i) => {
-    option.classList.toggle('is-active', i === index);
-  });
-
-  activeIndex = index;
-  if (activeIndex >= 0) {
-    trigger.setAttribute('aria-activedescendant', options[activeIndex].id);
-    options[activeIndex].scrollIntoView({ block: 'nearest' });
-  } else {
-    trigger.removeAttribute('aria-activedescendant');
+// Custom Select Handler Class
+class CustomSelectHandler {
+  constructor(selector) {
+    this.customSelect = document.querySelector(selector);
+    if (!this.customSelect) return;
+    
+    this.trigger = this.customSelect.querySelector('.custom-select-trigger');
+    this.listbox = this.customSelect.querySelector('.custom-select-list');
+    this.valueNode = this.customSelect.querySelector('.custom-select-value');
+    this.hiddenInput = this.customSelect.closest('label')?.querySelector('input[type="hidden"]') || 
+                       this.customSelect.closest('.form-field')?.querySelector('input[type="hidden"]');
+    this.options = Array.from(this.listbox.querySelectorAll('.custom-select-option:not(.is-category)'));
+    
+    this.isOpen = false;
+    this.activeIndex = -1;
+    this.selectedIndex = -1;
+    
+    this.init();
   }
-};
-
-const moveActive = (direction) => {
-  if (!options.length) {
-    return;
+  
+  init() {
+    this.trigger.addEventListener('click', () => this.toggle());
+    this.trigger.addEventListener('keydown', (e) => this.handleKeyDown(e));
+    this.listbox.addEventListener('click', (e) => this.handleClick(e));
+    this.listbox.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+    document.addEventListener('mousedown', (e) => this.handleClickOutside(e));
   }
-
-  let index = activeIndex;
-  if (index < 0) {
-    index = selectedIndex >= 0 ? selectedIndex : firstEnabledIndex();
+  
+  isOptionDisabled(option) {
+    return option.classList.contains('is-disabled') || option.getAttribute('aria-disabled') === 'true';
   }
-
-  for (let i = 0; i < options.length; i += 1) {
-    index = (index + direction + options.length) % options.length;
-    if (!isOptionDisabled(options[index])) {
-      setActiveIndex(index);
-      return;
+  
+  firstEnabledIndex() {
+    return this.options.findIndex((opt) => !this.isOptionDisabled(opt));
+  }
+  
+  setActiveIndex(index) {
+    this.options.forEach((option, i) => {
+      option.classList.toggle('is-active', i === index);
+    });
+    
+    this.activeIndex = index;
+    if (this.activeIndex >= 0) {
+      this.trigger.setAttribute('aria-activedescendant', this.options[this.activeIndex].id);
+      this.options[this.activeIndex].scrollIntoView({ block: 'nearest' });
+    } else {
+      this.trigger.removeAttribute('aria-activedescendant');
     }
   }
-};
-
-const closeSelect = ({ restoreFocus = false } = {}) => {
-  if (!isOpen) {
-    return;
-  }
-
-  isOpen = false;
-  customSelect.classList.remove('is-open');
-  listbox.hidden = true;
-  trigger.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) {
-    trigger.focus();
-  }
-};
-
-const openSelect = () => {
-  if (isOpen) {
-    return;
-  }
-
-  isOpen = true;
-  customSelect.classList.add('is-open');
-  listbox.hidden = false;
-  trigger.setAttribute('aria-expanded', 'true');
-
-  const fallback = selectedIndex >= 0 ? selectedIndex : firstEnabledIndex();
-  setActiveIndex(fallback);
-};
-
-const selectIndex = (index) => {
-  if (index < 0 || index >= options.length || isOptionDisabled(options[index])) {
-    return;
-  }
-
-  selectedIndex = index;
-  const option = options[index];
-  const value = option.dataset.value || '';
-
-  options.forEach((item, i) => {
-    const selected = i === index;
-    item.classList.toggle('is-selected', selected);
-    item.setAttribute('aria-selected', selected ? 'true' : 'false');
-  });
-
-  hiddenSoftware.value = value;
-  valueNode.textContent = option.textContent;
-  valueNode.classList.remove('is-placeholder');
-  hiddenSoftware.setCustomValidity('');
-};
-
-trigger.addEventListener('click', () => {
-  if (isOpen) {
-    closeSelect();
-  } else {
-    openSelect();
-  }
-});
-
-trigger.addEventListener('keydown', (event) => {
-  switch (event.key) {
-    case 'ArrowDown':
-      event.preventDefault();
-      if (!isOpen) {
-        openSelect();
+  
+  moveActive(direction) {
+    if (!this.options.length) return;
+    
+    let index = this.activeIndex;
+    if (index < 0) {
+      index = this.selectedIndex >= 0 ? this.selectedIndex : this.firstEnabledIndex();
+    }
+    
+    for (let i = 0; i < this.options.length; i++) {
+      index = (index + direction + this.options.length) % this.options.length;
+      if (!this.isOptionDisabled(this.options[index])) {
+        this.setActiveIndex(index);
+        return;
       }
-      moveActive(1);
-      break;
-    case 'ArrowUp':
-      event.preventDefault();
-      if (!isOpen) {
-        openSelect();
-      }
-      moveActive(-1);
-      break;
-    case 'Enter':
-    case ' ':
-      event.preventDefault();
-      if (!isOpen) {
-        openSelect();
-      } else if (activeIndex >= 0) {
-        selectIndex(activeIndex);
-        closeSelect({ restoreFocus: true });
-      }
-      break;
-    case 'Escape':
-      if (isOpen) {
+    }
+  }
+  
+  toggle() {
+    if (this.isOpen) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+  
+  open() {
+    if (this.isOpen) return;
+    
+    this.isOpen = true;
+    this.customSelect.classList.add('is-open');
+    this.listbox.hidden = false;
+    this.trigger.setAttribute('aria-expanded', 'true');
+    
+    const fallback = this.selectedIndex >= 0 ? this.selectedIndex : this.firstEnabledIndex();
+    this.setActiveIndex(fallback);
+  }
+  
+  close({ restoreFocus = false } = {}) {
+    if (!this.isOpen) return;
+    
+    this.isOpen = false;
+    this.customSelect.classList.remove('is-open');
+    this.listbox.hidden = true;
+    this.trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) {
+      this.trigger.focus();
+    }
+  }
+  
+  selectIndex(index) {
+    if (index < 0 || index >= this.options.length || this.isOptionDisabled(this.options[index])) {
+      return;
+    }
+    
+    this.selectedIndex = index;
+    const option = this.options[index];
+    const value = option.dataset.value || '';
+    
+    this.options.forEach((item, i) => {
+      const selected = i === index;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+    });
+    
+    if (this.hiddenInput) {
+      this.hiddenInput.value = value;
+      this.hiddenInput.setCustomValidity('');
+    }
+    // copy the nodes, not just the text, to keep the pills
+    this.valueNode.replaceChildren(...option.cloneNode(true).childNodes);
+    this.valueNode.classList.remove('is-placeholder');
+  }
+  
+  handleKeyDown(event) {
+    switch (event.key) {
+      case 'ArrowDown':
         event.preventDefault();
-        closeSelect({ restoreFocus: true });
+        if (!this.isOpen) this.open();
+        this.moveActive(1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        if (!this.isOpen) this.open();
+        this.moveActive(-1);
+        break;
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        if (!this.isOpen) {
+          this.open();
+        } else if (this.activeIndex >= 0) {
+          this.selectIndex(this.activeIndex);
+          this.close({ restoreFocus: true });
+        }
+        break;
+      case 'Escape':
+        if (this.isOpen) {
+          event.preventDefault();
+          this.close({ restoreFocus: true });
+        }
+        break;
+      case 'Tab':
+        this.close();
+        break;
+    }
+  }
+  
+  handleClick(event) {
+    // the list sits inside a <label>, which would forward this click to the trigger and reopen it
+    event.preventDefault();
+    const option = event.target.closest('.custom-select-option');
+    if (!option || this.isOptionDisabled(option)) {
+      return;
+    }
+    
+    const index = this.options.indexOf(option);
+    this.selectIndex(index);
+    this.setActiveIndex(index);
+    this.close({ restoreFocus: true });
+  }
+  
+  handleMouseMove(event) {
+    const option = event.target.closest('.custom-select-option');
+    if (!option || this.isOptionDisabled(option)) {
+      return;
+    }
+    
+    const index = this.options.indexOf(option);
+    if (index !== this.activeIndex) {
+      this.setActiveIndex(index);
+    }
+  }
+  
+  handleClickOutside(event) {
+    if (!this.customSelect.contains(event.target)) {
+      this.close();
+    }
+  }
+  
+  updateOptions(optionsList) {
+    this.listbox.innerHTML = '';
+    this.options = [];
+    this.selectedIndex = -1;
+    this.activeIndex = -1;
+    
+    optionsList.forEach((opt, index) => {
+      if (opt.isCategory) {
+        const category = document.createElement('li');
+        category.className = 'custom-select-category';
+        category.textContent = opt.label;
+        this.listbox.appendChild(category);
+      } else {
+        const li = document.createElement('li');
+        li.id = opt.id || `version-option-${index}`;
+        li.className = 'custom-select-option';
+        li.setAttribute('role', 'option');
+        li.setAttribute('data-value', opt.value);
+        li.textContent = opt.label;
+        if (opt.channel) {
+          const pill = document.createElement('span');
+          pill.className = 'tag-pill tag-pill-orange';
+          pill.textContent = opt.channel.toUpperCase();
+          li.append(' ', pill);
+        }
+        this.listbox.appendChild(li);
+        this.options.push(li);
       }
-      break;
-    case 'Tab':
-      closeSelect();
-      break;
-    default:
-      break;
+    });
+    
+    // keep the chosen version only if the new list has it, so its pill is never stale
+    const current = this.hiddenInput?.value;
+    const index = current ? this.options.findIndex((li) => li.dataset.value === current) : -1;
+    if (index >= 0) {
+      this.selectIndex(index);
+    } else {
+      if (this.hiddenInput) this.hiddenInput.value = '';
+      this.valueNode.textContent = t('new_server.select_one');
+      this.valueNode.classList.add('is-placeholder');
+    }
   }
-});
+}
 
-listbox.addEventListener('click', (event) => {
-  const option = event.target.closest('.custom-select-option');
-  if (!option || isOptionDisabled(option)) {
-    return;
-  }
+// Initialize selects
+const softwareSelect = new CustomSelectHandler('[data-custom-select]');
+const versionSelect = new CustomSelectHandler('[data-custom-select-version]');
 
-  const index = options.indexOf(option);
-  selectIndex(index);
-  setActiveIndex(index);
-  closeSelect({ restoreFocus: true });
-});
+// Hidden inputs
+const hiddenSoftware = document.getElementById('software');
 
-listbox.addEventListener('mousemove', (event) => {
-  const option = event.target.closest('.custom-select-option');
-  if (!option || isOptionDisabled(option)) {
-    return;
-  }
-
-  const index = options.indexOf(option);
-  if (index !== activeIndex) {
-    setActiveIndex(index);
-  }
-});
-
-document.addEventListener('mousedown', (event) => {
-  if (!customSelect.contains(event.target)) {
-    closeSelect();
-  }
-});
-
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    closeSelect({ restoreFocus: true });
-  }
-});
+// Stage management
+const currentStageInput = document.getElementById('current-stage');
+const btnNextStage = document.getElementById('btn-next-stage');
+const btnPrevStage = document.getElementById('btn-prev-stage');
+const stage1 = document.getElementById('stage-1');
+const stage2 = document.getElementById('stage-2');
 
 const modalStack = new Set();
 
@@ -197,33 +264,127 @@ HTMLDialogElement.prototype.close = function () {
   return nativeClose.call(this);
 };
 
-form.addEventListener('submit', async (e) => {
+// Stage management
+const goToStage = async (stageNumber) => {
+  currentStageInput.value = stageNumber;
+  
+  document.querySelectorAll('.form-stage').forEach(stage => {
+    stage.hidden = true;
+  });
+  
+  const targetStage = document.getElementById(`stage-${stageNumber}`);
+  if (targetStage) {
+    targetStage.hidden = false;
+  }
+  
+  if (stageNumber === 2) {
+    await loadVersionsForSoftware();
+  }
+};
+
+const loadVersionsForSoftware = async () => {
+  const software = hiddenSoftware.value;
+  if (!software) return;
+  
+  const versionTrigger = document.getElementById('version-trigger');
+  versionTrigger.disabled = true;
+  
+  try {
+    const res = await fetch(`/api/servers/versions/${software}`);
+    if (!res.ok) {
+      throw new Error('Failed to load versions');
+    }
+    const data = await res.json();
+    
+    // Build grouped options with categories
+    const optionsList = [];
+    if (data.versions && data.versions.length > 0) {
+      // Group versions by major version (e.g., 1.20.x, 1.21.x)
+      const grouped = {};
+      data.versions.forEach(version => {
+        const major = version.split('.').slice(0, 2).join('.');
+        if (!grouped[major]) grouped[major] = [];
+        grouped[major].push(version);
+      });
+      
+      // Add grouped versions to options
+      // numeric: true so that 1.21 sorts above 1.9
+      Object.keys(grouped).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })).forEach(major => {
+        optionsList.push({ isCategory: true, label: `${major}.x` });
+        grouped[major].forEach(version => {
+          optionsList.push({
+            id: `version-${version}`,
+            label: version,
+            value: version,
+            channel: data.channels?.[version]
+          });
+        });
+      });
+    } else {
+      optionsList.push({
+        id: 'version-empty',
+        label: 'No versions available',
+        value: ''
+      });
+    }
+    
+    versionSelect.updateOptions(optionsList);
+  } catch (err) {
+    console.error('Error loading versions:', err);
+    versionSelect.updateOptions([{
+      id: 'version-error',
+      label: 'Error loading versions',
+      value: ''
+    }]);
+  } finally {
+    versionTrigger.disabled = false;
+  }
+};
+
+btnNextStage.addEventListener('click', async (e) => {
   e.preventDefault();
-
-  button = form.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = t('new_server.creating_server'); // Creando servidor...
-
-  if (!hiddenSoftware.value) {
-    hiddenSoftware.setCustomValidity(t('new_server.select_a_software')); // Selecciona un software para continuar.
-    hiddenSoftware.reportValidity();
-    openSelect();
+  
+  const name = form.name.value.trim();
+  if (!name) {
+    form.name.reportValidity();
     return;
   }
-
-  const currentForm = e.currentTarget;
-  let software = currentForm.software.value
-  if (software == 'spigot') {
+  
+  if (!hiddenSoftware.value) {
+    hiddenSoftware.setCustomValidity(t('new_server.select_a_software'));
+    hiddenSoftware.reportValidity();
+    softwareSelect.open();
+    return;
+  }
+  
+  const software = hiddenSoftware.value;
+  if (software === 'spigot') {
     VanillaSwal.fire({
-      title: t('new_server.cannot_create_server'), // No se pudo crear el servidor
-      text: t('new_server.spigot'), // No se puede usar spigot: es malísimo!
+      title: t('new_server.cannot_create_server'),
+      text: t('new_server.spigot'),
     });
     return;
   }
+  
+  await goToStage(2);
+});
+
+btnPrevStage.addEventListener('click', (e) => {
+  e.preventDefault();
+  goToStage(1);
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = t('new_server.creating_server');
+
   const data = {
-    name: currentForm.name.value.trim(),
-    version: currentForm.version.value.trim(),
-    software: software
+    name: form.name.value.trim(),
+    version: document.getElementById('version').value.trim(),
+    software: hiddenSoftware.value
   };
 
   try {
@@ -236,20 +397,20 @@ form.addEventListener('submit', async (e) => {
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
       VanillaSwal.fire({
-        title: t('new_server.cannot_create_server'), // No se pudo crear el servidor
-        text: body.message || t('new_server.unexpected_error'), // Ha ocurrido un error inesperado.
+        title: t('new_server.cannot_create_server'),
+        text: body.message || t('new_server.unexpected_error'),
       })
       return;
     }
 
-    window.location.href = `/${window.APP_LANG}/server/${currentForm.name.value.trim()}`;
+    window.location.href = `/${window.APP_LANG}/server/${data.name}`;
   } catch (err) {
     VanillaSwal.fire({
-      title: t('new_server.cannot_create_server'), // No se pudo crear el servidor
-      text: t('new_server.check_internet_connection'), // No se pudo contactar con el servidor. Revisa la conexión e inténtalo de nuevo.
+      title: t('new_server.cannot_create_server'),
+      text: t('new_server.check_internet_connection'),
     })
   } finally {
     button.disabled = false;
-    button.textContent = t('new_server.create_server'); // Crear servidor
+    button.textContent = t('new_server.create_server');
   }
 });

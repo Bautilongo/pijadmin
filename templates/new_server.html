@@ -9,47 +9,80 @@
         </div>
 
         <form id="create-server-form" class="new-server-form">
-            <div class="form-grid">
-                <label class="form-field">
-                    <span data-i18n="new_server.server_name">{{ t('new_server.server_name') }}</span>
-                    <input name="name" type="text" required minlength="3" maxlength="20" pattern="^[A-Za-z0-9_\-]{3,20}$" placeholder="mi-servidor" title="Usa 3 a 20 caracteres: letras, números, _ o -">
-                </label>
+            <!-- STAGE 1: Name and Software -->
+            <div class="form-stage" id="stage-1" data-stage="1">
+                <div class="form-grid">
+                    <label class="form-field">
+                        <span data-i18n="new_server.server_name">{{ t('new_server.server_name') }}</span>
+                        <input name="name" type="text" required minlength="3" maxlength="20" pattern="^[A-Za-z0-9_\-]{3,20}$" placeholder="mi-servidor" title="Usa 3 a 20 caracteres: letras, números, _ o -">
+                    </label>
 
-                <label class="form-field">
-                    <span data-i18n="new_server.minecraft_version">{{ t('new_server.minecraft_version') }}</span>
-                    <input name="version" type="text" required placeholder="1.20.4" pattern="^(1|26)\.\d+(\.\d+)?$">
-                </label>
+                    <label class="form-field form-field-wide select-field" for="software-trigger">
+                        <span id="software-label" data-i18n="new_server.server_software">{{ t('new_server.server_software') }}</span>
+                        <div class="custom-select" data-custom-select>
+                            <button
+                                id="software-trigger"
+                                class="custom-select-trigger"
+                                type="button"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-controls="software-listbox"
+                                aria-labelledby="software-label software-value"
+                            >
+                                <span id="software-value" class="custom-select-value is-placeholder" data-i18n="new_server.select_one">{{ t('new_server.select_one') }}</span>
+                            </button>
 
-                <label class="form-field form-field-wide select-field" for="software-trigger">
-                    <span id="software-label" data-i18n="new_server.server_software">{{ t('new_server.server_software') }}</span>
-                    <div class="custom-select" data-custom-select>
-                        <button
-                            id="software-trigger"
-                            class="custom-select-trigger"
-                            type="button"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                            aria-controls="software-listbox"
-                            aria-labelledby="software-label software-value"
-                        >
-                            <span id="software-value" class="custom-select-value is-placeholder" data-i18n="new_server.select_one">{{ t('new_server.select_one') }}</span>
-                        </button>
+                            <ul id="software-listbox" class="custom-select-list" role="listbox" tabindex="-1" hidden>
+                                <li id="software-option-vanilla" class="custom-select-option" role="option" data-value="vanilla">Vanilla</li>
+                                <li id="software-option-paper" class="custom-select-option" role="option" data-value="paper">Paper</li>
+                                <li id="software-option-spigot" class="custom-select-option" role="option" data-value="spigot">Spigot</li>
+                                <li id="software-option-fabric" class="custom-select-option is-disabled" role="option" data-value="fabric" aria-disabled="true">Fabric</li>
+                                <li id="software-option-soulshale" class="custom-select-option" role="option" data-value="soulshale">Soulshale <span class="tag-pill tag-pill-orange">BETA</span> <span class="tag-pill tag-pill-yellow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 10-12h-8z"/></svg>FAST</span></li>
+                            </ul>
+                        </div>
+                        <input type="hidden" name="software" id="software" value="">
+                    </label>
+                </div>
 
-                        <ul id="software-listbox" class="custom-select-list" role="listbox" tabindex="-1" hidden>
-                            <li id="software-option-vanilla" class="custom-select-option" role="option" data-value="vanilla">Vanilla</li>
-                            <li id="software-option-paper" class="custom-select-option" role="option" data-value="paper">Paper</li>
-                            <li id="software-option-spigot" class="custom-select-option" role="option" data-value="spigot">Spigot</li>
-                            <li id="software-option-fabric" class="custom-select-option is-disabled" role="option" data-value="fabric" aria-disabled="true">Fabric</li>
-                        </ul>
-                    </div>
-                    <input type="hidden" name="software" id="software" value="">
-                </label>
+                <div class="form-actions">
+                    <a class="btn btn-secondary" href="{{ url_for('pages.index') }}" data-i18n="new_server.cancel">{{ t('new_server.cancel') }}</a>
+                    <button class="btn btn-primary" type="button" id="btn-next-stage" data-i18n="new_server.next">{{ t('new_server.next') or 'Siguiente' }}</button>
+                </div>
             </div>
 
-            <div class="form-actions">
-                <a class="btn btn-secondary" href="{{ url_for('pages.index') }}" data-i18n="new_server.cancel">{{ t('new_server.cancel') }}</a>
-                <button class="btn btn-primary" type="submit" data-i18n="new_server.create_server">{{ t('new_server.create_server') }}</button>
+            <!-- STAGE 2: Version Selection -->
+            <div class="form-stage" id="stage-2" data-stage="2" hidden>
+                <div class="form-grid">
+                    <label class="form-field form-field-wide select-field" for="version-trigger">
+                        <span id="version-label" data-i18n="new_server.minecraft_version">{{ t('new_server.minecraft_version') }}</span>
+                        <div class="custom-select" data-custom-select-version>
+                            <button
+                                id="version-trigger"
+                                class="custom-select-trigger"
+                                type="button"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-controls="version-listbox"
+                                aria-labelledby="version-label version-value"
+                            >
+                                <span id="version-value" class="custom-select-value is-placeholder" data-i18n="new_server.select_one">{{ t('new_server.select_one') }}</span>
+                            </button>
+
+                            <ul id="version-listbox" class="custom-select-list" role="listbox" tabindex="-1" hidden>
+                                <li class="custom-select-option is-disabled" role="option" aria-disabled="true" data-i18n="new_server.loading">{{ t('new_server.loading') or 'Cargando...' }}</li>
+                            </ul>
+                        </div>
+                        <input type="hidden" name="version" id="version" value="">
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-secondary" type="button" id="btn-prev-stage" data-i18n="new_server.back">{{ t('new_server.back') or 'Atrás' }}</button>
+                    <button class="btn btn-primary" type="submit" data-i18n="new_server.create_server">{{ t('new_server.create_server') }}</button>
+                </div>
             </div>
+
+            <input type="hidden" id="current-stage" value="1">
         </form>
     </div>
 </main>

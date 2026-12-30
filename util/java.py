@@ -91,7 +91,7 @@ def install_java(version: str, server_name: str):
         URL = lambda v: f'https://api.adoptium.net/v3/assets/feature_releases/{v}/ga?architecture=x64&heap_size=normal&image_type=jdk&os=windows&page=0&page_size=10&project=jdk&sort_method=DEFAULT&sort_order=DESC&vendor=eclipse'
         dir = util.get_base_dir() / f'adoptium_installer_java{version}.msi'
 
-        res = requests.get(URL(version))
+        res = requests.get(URL(version), timeout=10)
         if res.status_code != 200:
             print(f'Error downloading Java {version} installer.')
             return False

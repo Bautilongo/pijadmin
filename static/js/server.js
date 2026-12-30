@@ -332,9 +332,9 @@ socket.on('server_ready', async (data) => {
     await delay(500);
     status.textContent = '● Servidor en línea';
     status.style.color = '#3ba55d';
-    console = document.getElementById('console')
-    console.innerText += `\n[Dashboard] Servidor listo! (${data.time}s)`;
-    console.scrollTop = consoleBox.scrollHeight;
+    const consoleBox = document.getElementById('console')
+    consoleBox.innerText += `\n[Dashboard] Servidor listo! (${data.time}s)`;
+    consoleBox.scrollTop = consoleBox.scrollHeight;
     const btn = document.getElementById('btnStart');
     btn.innerText = 'Apagar servidor';
     btn.disabled = false;

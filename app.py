@@ -1,4 +1,4 @@
-import engineio.async_drivers.threading
+﻿import engineio.async_drivers.threading
 
 from flask import Flask, Blueprint, g, make_response, render_template, request, url_for, redirect
 from flask_socketio import SocketIO, join_room, leave_room
@@ -11,10 +11,12 @@ import re
 import os
 import sys
 import json
+import requests
 
 from util import util
 from util import paper
 from util import vanilla
+from util import soulshale
 from util import server as s
 from util import java
 from util import properties
@@ -22,8 +24,6 @@ from util import i18n
 from util.err import ServerCreationError
 
 util.environament_validate()
-
-config = ConfigParser()
 
 BASE_DIR = util.get_base_dir()
 SERVERS_DIR = BASE_DIR / 'servers'
@@ -228,6 +228,36 @@ def update_properties():
         return {'status': 'error', 'message': str(e)}
     return {'status': 'ok'}
 
+@app.route('/api/servers/versions/<software>', methods=['GET'])
+def api_get_versions(software):
+    """Get available versions for a given software."""
+    software = software.lower()
+    
+    try:
+        if software == 'vanilla':
+            url = 'https://launchermeta.mojang.com/mc/game/version_manifest.json'
+            r = requests.get(url, timeout=5)
+            if not r.ok:
+                return {'error': 'Failed to fetch Vanilla versions'}, 500
+            versions = [v['id'] for v in r.json()['versions'] if v['type'] == 'release']
+            return {'versions': versions}
+        
+        elif software == 'paper':
+            versions, channels = paper.get_versions()
+            return {'versions': versions, 'channels': channels}
+        
+        elif software == 'soulshale':
+            versions, channels = soulshale.get_versions()
+            return {'versions': versions, 'channels': channels}
+        
+        else:
+            return {'error': 'Unknown software'}, 400
+            
+    except requests.exceptions.RequestException as e:
+        return {'error': f'Network error: {str(e)}'}, 500
+    except Exception as e:
+        return {'error': str(e)}, 500
+
 @app.route('/api/servers/new', methods=['POST'])
 def api_new_server():
     request_dict = request.get_json()
@@ -345,28 +375,61 @@ def handle_start(data):
     server_process = process[server_name]
     if server_process is None or server_process.poll() is not None: # type: ignore
         server_path = SERVERS_DIR / ('server.' + server_name)
-        jar_path = server_path / 'server.jar'
+        config = ConfigParser()
+        config.read(server_path / '.conf')
+        if not config['server']['software'] == 'soulshale':
+            
+            jar_path = server_path / 'server.jar'
 
-        try:
-            assert(jar_path.exists())
-        except AssertionError as e:
-            return {'status': 'error', 'message': str(e)}
+            try:
+                assert(jar_path.exists())
+            except AssertionError as e:
+                return {'status': 'error', 'message': str(e)}
 
-        clients_emit('console_output', {'data': f'[Dashboard] Iniciando {jar_path.name}...\n'}, server_name)
+            clients_emit('console_output', {'data': f'[Dashboard] Iniciando {jar_path.name}...\n'}, server_name)
 
-        java_ = java.get_java(server_name)
-        print(java_)
-        if java_ == True:
-            return {'status': 'error', 'message': 'Custom installation is not implemented yet'}
-        if java_[1] is None:
-            return {'status': 'installation_needed', 'message': f'java SDK v{java_[0]} needs to be installed', 'java_version': java_[0]}  # pedir confirmación de instalación
-        if java_[1] is not None:
-            if not java_[1].exists():
-                return {'status': 'error', 'message': f'Java path {java_[1]} does not exist'}
-        return confirm_start(server_name, str(java_[1]))
+            java_ = java.get_java(server_name)
+            print(java_)
+            if java_ == True:
+                return {'status': 'error', 'message': 'Custom installation is not implemented yet'}
+            if java_[1] is None:
+                return {'status': 'installation_needed', 'message': f'java SDK v{java_[0]} needs to be installed', 'java_version': java_[0]}  # pedir confirmación de instalación
+            if java_[1] is not None:
+                if not java_[1].exists():
+                    return {'status': 'error', 'message': f'Java path {java_[1]} does not exist'}
+            return _confirm_start(server_name, str(java_[1]))
+        else:
+            start_soulshale_server(server_name)
     else:
         clients_emit('console_output', {'data': '[Dashboard] El servidor ya estaba en ejecución.\n'}, server_name)
         return {'status': 'error', 'message': 'server was already in execution'}
+
+def start_soulshale_server(server_name):
+    global process, monitor
+    exe_path = SERVERS_DIR / ('server.' + server_name) / 'server.exe'
+    # Ejecutar directamente el .exe
+    proc = subprocess.Popen(
+        [str(exe_path)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+        cwd=exe_path.parent,
+        encoding='utf-8',
+        errors='replace'
+    )
+    status[proc.pid] = 0.5
+    process[server_name] = proc
+    monitor = {server_name: psutil.Process(proc.pid)}
+    emitir_estado_servidor(server_name, proc)
+    
+    # Usar la función propia de SocketIO para tareas en segundo plano
+    socketio.start_background_task(stream_server_logs, server_name, proc)
+    socketio.start_background_task(transmitir_metricas, server_name, proc)
+
+    return {'status': 'ok'}
+
 
 @socketio.on('install_java')
 def install_java(data):
@@ -376,12 +439,11 @@ def install_java(data):
         java_path = java.install_java(java_version, server_name)
         if not java_path:
             return {'status': 'error', 'message': f'Java installation failed'}
-        return confirm_start(server_name, str(java_path))
+        return _confirm_start(server_name, str(java_path))
     except Exception as e:
         return {'status': 'error', 'message': str(e)}
 
-@socketio.on('confirm_start')
-def confirm_start(server_name, java_path):
+def _confirm_start(server_name, java_path):
     global process, monitor
     jar_path = SERVERS_DIR / ('server.' + server_name) / 'server.jar'
     # Ejecutar Java con pipes y un flujo de buffer inmediato
