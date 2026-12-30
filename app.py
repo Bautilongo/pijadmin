@@ -25,8 +25,6 @@ from util.err import ServerCreationError
 
 util.environament_validate()
 
-config = ConfigParser()
-
 BASE_DIR = util.get_base_dir()
 SERVERS_DIR = BASE_DIR / 'servers'
 
@@ -245,12 +243,8 @@ def api_get_versions(software):
             return {'versions': versions}
         
         elif software == 'paper':
-            url = 'https://api.papermc.io/v2/projects/paper'
-            r = requests.get(url, timeout=5)
-            if not r.ok:
-                return {'error': 'Failed to fetch Paper versions'}, 500
-            versions = r.json()['versions']
-            return {'versions': versions}
+            versions, channels = paper.get_versions()
+            return {'versions': versions, 'channels': channels}
         
         elif software == 'soulshale':
             versions = soulshale.get_versions()
@@ -381,6 +375,7 @@ def handle_start(data):
     server_process = process[server_name]
     if server_process is None or server_process.poll() is not None: # type: ignore
         server_path = SERVERS_DIR / ('server.' + server_name)
+        config = ConfigParser()
         config.read(server_path / '.conf')
         if not config['server']['software'] == 'soulshale':
             
@@ -402,7 +397,7 @@ def handle_start(data):
             if java_[1] is not None:
                 if not java_[1].exists():
                     return {'status': 'error', 'message': f'Java path {java_[1]} does not exist'}
-            return confirm_start(server_name, str(java_[1]))
+            return _confirm_start(server_name, str(java_[1]))
         else:
             start_soulshale_server(server_name)
     else:
@@ -444,12 +439,11 @@ def install_java(data):
         java_path = java.install_java(java_version, server_name)
         if not java_path:
             return {'status': 'error', 'message': f'Java installation failed'}
-        return confirm_start(server_name, str(java_path))
+        return _confirm_start(server_name, str(java_path))
     except Exception as e:
         return {'status': 'error', 'message': str(e)}
 
-@socketio.on('confirm_start')
-def confirm_start(server_name, java_path):
+def _confirm_start(server_name, java_path):
     global process, monitor
     jar_path = SERVERS_DIR / ('server.' + server_name) / 'server.jar'
     # Ejecutar Java con pipes y un flujo de buffer inmediato

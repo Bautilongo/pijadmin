@@ -118,7 +118,8 @@ class CustomSelectHandler {
       this.hiddenInput.value = value;
       this.hiddenInput.setCustomValidity('');
     }
-    this.valueNode.textContent = option.textContent;
+    // copy the nodes, not just the text, to keep the pills
+    this.valueNode.replaceChildren(...option.cloneNode(true).childNodes);
     this.valueNode.classList.remove('is-placeholder');
   }
   
@@ -157,6 +158,8 @@ class CustomSelectHandler {
   }
   
   handleClick(event) {
+    // the list sits inside a <label>, which would forward this click to the trigger and reopen it
+    event.preventDefault();
     const option = event.target.closest('.custom-select-option');
     if (!option || this.isOptionDisabled(option)) {
       return;
@@ -205,10 +208,27 @@ class CustomSelectHandler {
         li.setAttribute('role', 'option');
         li.setAttribute('data-value', opt.value);
         li.textContent = opt.label;
+        if (opt.channel) {
+          const pill = document.createElement('span');
+          pill.className = 'tag-pill tag-pill-orange';
+          pill.textContent = opt.channel.toUpperCase();
+          li.append(' ', pill);
+        }
         this.listbox.appendChild(li);
         this.options.push(li);
       }
     });
+    
+    // keep the chosen version only if the new list has it, so its pill is never stale
+    const current = this.hiddenInput?.value;
+    const index = current ? this.options.findIndex((li) => li.dataset.value === current) : -1;
+    if (index >= 0) {
+      this.selectIndex(index);
+    } else {
+      if (this.hiddenInput) this.hiddenInput.value = '';
+      this.valueNode.textContent = t('new_server.select_one');
+      this.valueNode.classList.add('is-placeholder');
+    }
   }
 }
 
@@ -288,13 +308,15 @@ const loadVersionsForSoftware = async () => {
       });
       
       // Add grouped versions to options
-      Object.keys(grouped).sort().reverse().forEach(major => {
+      // numeric: true so that 1.21 sorts above 1.9
+      Object.keys(grouped).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })).forEach(major => {
         optionsList.push({ isCategory: true, label: `${major}.x` });
         grouped[major].forEach(version => {
           optionsList.push({
             id: `version-${version}`,
             label: version,
-            value: version
+            value: version,
+            channel: data.channels?.[version]
           });
         });
       });

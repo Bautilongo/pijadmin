@@ -1120,6 +1120,41 @@ footer {
     color: var(--text-primary);
 }
 
+/* Custom Select - Tag pills (release channel, features) */
+/* the second selector outranks `.new-server-form .form-field span`, which broke the side padding */
+.tag-pill,
+.new-server-form .form-field .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 4px;
+    padding: 1px 8px;
+    border: 1px solid;
+    border-radius: var(--radius-pill);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+}
+
+.tag-pill svg {
+    width: 10px;
+    height: 10px;
+    fill: currentColor;
+}
+
+.tag-pill-orange {
+    background: rgba(249, 115, 22, 0.15);
+    color: #f97316;
+    border-color: rgba(249, 115, 22, 0.3);
+}
+
+.tag-pill-yellow {
+    background: rgba(250, 204, 21, 0.15);
+    color: #facc15;
+    border-color: rgba(250, 204, 21, 0.3);
+}
+
 /* Custom Select - Version Categories */
 .custom-select-category {
     list-style: none;
