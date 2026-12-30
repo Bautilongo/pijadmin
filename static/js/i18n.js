@@ -5,8 +5,17 @@ function getNestedTranslation(obj, path) {
   return path.split('.').reduce((prev, curr) => (prev ? prev[curr] : null), obj);
 }
 
-function t(keyPath) {
-  return getNestedTranslation(window.I18N, keyPath) ?? keyPath;
+function t(keyPath, params = {}) {
+  const text = getNestedTranslation(window.I18N, keyPath) ?? keyPath;
+  return text.replace(/\{(\w+)\}/g, (placeholder, name) => params[name] ?? placeholder);
+}
+
+// Translates a backend error ({ error, message, params }); unknown codes keep the original detail
+function errorText({ error, message, params } = {}) {
+  const key = `errors.${error}`;
+  const text = t(key, params);
+  if (error && text !== key) return text;
+  return message ? t('errors.unexpected_detail', { detail: message }) : t('errors.unexpected_error');
 }
 
 // Switches the active language by navigating to the same path under the new

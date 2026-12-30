@@ -13,12 +13,24 @@
     },
     "nav": {
         "language": "Idioma",
-        "server_dashboard": "Dashboard del servidor ",
         "server": "Servidor",
         "options": "Opciones",
         "console": "Consola",
         "about": "Acerca de",
-        "settings": "Ajustes"
+        "settings": "Ajustes",
+        "enable_sfw": "Activar SFW",
+        "disable_sfw": "Desactivar SFW",
+        "menu": "Menú",
+        "home": "Ir al inicio de PIJadmin"
+    },
+    "modal": {
+        "title": "Confirmar acción",
+        "accept": "Aceptar",
+        "cancel": "Cancelar",
+        "close": "Cerrar",
+        "select_label": "Selección",
+        "select_placeholder": "Selecciona una opción",
+        "select_required": "Selecciona una opción para continuar."
     },
     "new_server": {
         "create_new_server": "Crear un nuevo servidor",
@@ -31,20 +43,57 @@
         "create_server": "Crear servidor",
         "creating_server": "Creando servidor...",
         "cannot_create_server": "No se pudo crear el servidor",
-        "unexpected_error": "Ha ocurrido un error inesperado.",
         "continue": "Continuar",
         "select_a_software": "Selecciona un software para continuar",
         "spigot": "No se puede usar spigot: es malísimo!",
         "check_internet_connection": "No se pudo contactar con el servidor. Revisa la conexión e inténtalo de nuevo.",
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+        "configure": "Configurar"
+=======
+        "configure": "Configurar",
+        "next": "Siguiente",
+        "back": "Atrás",
+        "loading": "Cargando...",
+        "name_hint": "Usa 3 a 20 caracteres: letras, números, _ o -",
+        "name_placeholder": "mi-servidor",
+        "no_versions": "No hay versiones disponibles",
+        "versions_error": "Error al cargar las versiones"
+    },
+    "errors": {
+        "duplicated_name": "Ya existe un servidor con ese nombre.",
+        "invalid_name": "El nombre del servidor no es válido.",
+        "invalid_version": "La versión elegida no es válida.",
+        "invalid_software": "El software elegido no es válido.",
+        "checksum_mismatch": "El ejecutable descargado no es válido, está dañado o fue modificado. Inténtalo de nuevo.",
+        "mojang_error": "Los servidores de Mojang no están disponibles. Inténtalo más tarde.",
+        "paper_error": "Los servidores de Paper no están disponibles. Inténtalo más tarde.",
+        "github_errors": "Los servidores de GitHub no están disponibles. Inténtalo más tarde.",
+        "unexpected_error": "Ha ocurrido un error inesperado. Inténtalo más tarde o contacta a un desarrollador.",
+        "unexpected_detail": "Ha ocurrido un error inesperado: {detail}",
+        "missing_jar": "No se encontró el archivo server.jar del servidor.",
+        "custom_java": "Las instalaciones personalizadas de Java todavía no están disponibles.",
+        "java_path_missing": "La ruta de Java {path} no existe.",
+        "java_install_failed": "No se pudo completar la instalación de Java.",
+        "already_running": "El servidor ya estaba en ejecución."
+>>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
         "configure": "Configurar",
         "next": "Siguiente",
         "back": "Atrás",
         "loading": "Cargando..."
+<<<<<<< Updated upstream
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
     },
     "server": {
         "control": "Control del servidor",
         "start": "Encender Servidor",
-        "disconnected": "● Servidor apagado",
+        "disconnected": "● Servidor detenido",
         "starting": "● Servidor iniciando",
         "connected": "● Servidor en línea",
         "version": "Versión",
@@ -59,8 +108,44 @@
         "write_a_command": "Escribe un comando (ej: op TuNombre)",
         "note": "Nota: tenés que reinciar tu servidor para que estas configuraciones hagan efecto",
         "turn_off": "Apagar servidor",
-        "turn_off_confirmation": "Seguro de que quieres apagar el servidor?",
-        "server_stopped": "\n[Servidor detenido]\n"
-
+        "turn_off_confirmation": "¿Estás seguro de que deseas apagar el servidor?",
+        "turn_off_yes": "Sí, apagar",
+        "server_stopped": "\n[Servidor detenido]\n",
+        "send": "Enviar",
+        "save": "Guardar",
+        "saving": "Guardando...",
+        "properties_error": "Error al actualizar propiedades",
+        "properties_updated": "Propiedades actualizadas",
+        "properties_updated_text": "Las propiedades del servidor se han actualizado correctamente.",
+        "starting_button": "Iniciando...",
+        "starting_console": "Iniciando servidor...\n",
+        "ready": "\n[Dashboard] Servidor listo! ({time}s)",
+        "start_error": "Error al iniciar",
+        "java_needed": "Para iniciar tu servidor en la {version} debes instalar el Java SDK en su versión {java}",
+        "java_install_yes": "Instalala por mí",
+        "java_admin": "Necesitaremos permisos de administrador, por favor acepta la solicitud de permisos...",
+        "java_installing": "Instalando Java...\n",
+        "java_installed": "Java instalado correctamente.\n",
+        "java_error": "Error al instalar Java: {message}",
+        "expose_title": "Exponer a internet",
+        "expose_text": "Para permitir que otros se conecten a tu servidor, necesitas exponerlo a internet. Para esto, puedes abrir los puertos de tu router o usar un servicio de túneles como playit.gg.",
+        "more_info": "Más información",
+        "change_version_title": "Cambiar versión",
+        "change_version_text": "Selecciona la versión a la que deseas cambiar tu servidor:",
+        "version_changed": "Versión cambiada",
+        "version_changed_text": "La versión del servidor se ha cambiado a {version}.",
+        "change_version_error": "Error al cambiar versión",
+        "change_software_title": "Cambiar software",
+        "change_software_text": "Selecciona el software al que deseas cambiar tu servidor:",
+        "software_changed": "Software cambiado",
+        "software_changed_text": "El software del servidor se ha cambiado a {software}.",
+        "change_software_error": "Error al cambiar software"
+    },
+    "console": {
+        "starting_file": "[Dashboard] Iniciando {file}...",
+        "already_running": "[Dashboard] El servidor ya estaba en ejecución.",
+        "not_running": "[Dashboard] No hay servidor en ejecución.",
+        "stopping": "[Dashboard] Deteniendo servidor...",
+        "command_error": "[Error enviando comando: {error}]"
     }
 }

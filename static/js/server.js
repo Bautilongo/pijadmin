@@ -32,7 +32,7 @@ function enable_sfw_mode(button) {
         .then(data => {
             if (data.status === 'success') {
                 button.classList.add('active');
-                button.querySelector(':scope > span').innerText = 'Desactivar modo SFW';
+                button.querySelector(':scope > span').innerText = t('nav.disable_sfw');
                 button.onclick = () => disable_sfw_mode(button);
                 button.querySelector(':scope > img').src = '/static/icons/shield_off.svg';
                 document.querySelector('.project-identity-logo').src = '/static/icons/logo_sfw.svg';
@@ -52,7 +52,7 @@ function disable_sfw_mode(button) {
         .then(data => {
             if (data.status === 'success') {
                 button.classList.remove('active');
-                button.querySelector(':scope > span').innerText = 'Activar modo SFW';
+                button.querySelector(':scope > span').innerText = t('nav.enable_sfw');
                 button.onclick = () => enable_sfw_mode(button);
                 button.querySelector(':scope > img').src = '/static/icons/shield_with_heart.svg';
                 document.querySelector('.project-identity-logo').src = '/static/icons/logo.svg';
@@ -87,7 +87,7 @@ function updateProperties(container, button) {
     })
 
     button.disabled = true;
-    button.innerText = 'Guardando...';
+    button.innerText = t('server.saving');
 
     fetch('/update_properties', {
         method: 'post',
@@ -98,22 +98,22 @@ function updateProperties(container, button) {
         .then(data => {
             if (data.status === 'error') {
                 result = VanillaSwal.fire({
-                    title: 'Error al actualizar propiedades',
-                    text: data.message,
+                    title: t('server.properties_error'),
+                    text: errorText(data),
                     icon: 'error',
-                    confirmText: 'Cerrar'
+                    confirmText: t('modal.close')
                 });
             } else {
                 result = VanillaSwal.fire({
-                    title: 'Propiedades actualizadas',
-                    text: 'Las propiedades del servidor se han actualizado correctamente.',
+                    title: t('server.properties_updated'),
+                    text: t('server.properties_updated_text'),
                     icon: 'success',
-                    confirmText: 'Cerrar'
+                    confirmText: t('modal.close')
                 });
 
             }
         button.disabled = false;
-        button.innerText = 'Guardar';
+        button.innerText = t('server.save');
         });
 }
 
@@ -222,37 +222,36 @@ socket.on('server_status', (data) => {
     button.removeAttribute('aria-busy');
     console.log(status);
     if (status === 1) {
-        statusElement.textContent = '● Servidor en línea';
+        statusElement.textContent = t('server.connected');
         statusElement.style.color = '#3ba55d';
-        button.innerText = 'Apagar servidor';
+        button.innerText = t('server.turn_off');
         button.disabled = false;
         button.onclick = () => {
             result = VanillaSwal.fire({
-                title: 'Apagar servidor',
-                text: '¿Estás seguro de que deseas apagar el servidor?',
+                title: t('server.turn_off'),
+                text: t('server.turn_off_confirmation'),
                 showCancelButton: true,
-                confirmText: 'Sí, apagar',
-                confirmButtonClass: 'btn btn-danger',
-                cancelText: 'Cancelar'
+                confirmText: t('server.turn_off_yes'),
+                confirmButtonClass: 'btn btn-danger'
             }).then((result) => {
                 if (result.isConfirmed) {
                     socket.emit('stop_server', { 'serverName': serverName });
                 }
             });
         }
-        if (!consoleBox.innerText.trim() || consoleBox.innerText.includes('Esperando inicio del servidor...')) {
-            consoleBox.innerText = 'Servidor iniciado. Esperando salida de consola...\n';
+        if (!consoleBox.innerText.trim() || consoleBox.innerText.includes(t('server.waiting_startup').trim())) {
+            consoleBox.innerText = t('server.waiting_console_output');
         }
     } else if (status === 0) {
-        button.innerText = 'Encender Servidor';
+        button.innerText = t('server.start');
         button.onclick = iniciar;
         button.disabled = false;
-        statusElement.textContent = '● Servidor detenido';
+        statusElement.textContent = t('server.disconnected');
         statusElement.style.color = '#ef4444';
     } else {
         button.disabled = true;
-        button.innerText = 'iniciando...'
-        statusElement.textContent = '● Servidor iniciando';
+        button.innerText = t('server.starting_button');
+        statusElement.textContent = t('server.starting');
         statusElement.style.color = '#f59e0b';
     }
 });
@@ -263,23 +262,22 @@ socket.on('disconnect', () => {
 
 function iniciar() {
     const consoleBox = document.getElementById('console');
-    consoleBox.innerText = 'Iniciando servidor...\n'; 
+    consoleBox.innerText = t('server.starting_console');
     const status = document.getElementById('status');
     socket.emit('start_server', { serverName: serverName }, (response => {
         if (response.status === 'ok') {
             btn = document.getElementById('btnStart');
-            btn.innerText = 'Iniciando...';  
+            btn.innerText = t('server.starting_button');
             btn.disabled = true;
-            status.textContent = '● Servidor iniciando';
+            status.textContent = t('server.starting');
             status.style.color = '#f59e0b';
 
         } else if (response.status === 'installation_needed') {
             result = VanillaSwal.fire({
-                title: `Para iniciar tu servidor en la ${serverVersion} debes instalar el Java SDK en su versión ${response.java_version}`,
+                title: t('server.java_needed', { version: serverVersion, java: response.java_version }),
                 showCancelButton: true,
-                confirmText: 'Instalala por mí',
-                confirmButtonClass: 'btn btn-success',
-                cancelText: 'Cancelar'
+                confirmText: t('server.java_install_yes'),
+                confirmButtonClass: 'btn btn-success'
             }).then((result) => {
                 if (result.isConfirmed) {
                     confirmInstalation(response.java_version);
@@ -288,10 +286,10 @@ function iniciar() {
         } 
         else {
             VanillaSwal.fire({
-                title: 'Error al iniciar',
-                text: response.message,
+                title: t('server.start_error'),
+                text: errorText(response),
                 showCancelButton: false,
-                confirmText: 'Cerrar',
+                confirmText: t('modal.close'),
                 confirmButtonClass: 'btn btn-secondary'
             })
         }
@@ -300,18 +298,17 @@ function iniciar() {
 
 function confirmInstalation(javaVersion) {
     result = VanillaSwal.fire({
-        title: 'Necesitaremos permisos de administrador, por favor acepta la solicitud de permisos...',
+        title: t('server.java_admin'),
         showCancelButton: false,
-        confirmText: 'Ok',
         confirmButtonClass: 'btn btn-secondary'
     })
     const consoleBox = document.getElementById('console');
-    consoleBox.innerText += 'Instalando Java...\n';
+    consoleBox.innerText += t('server.java_installing');
     socket.emit('install_java', { serverName: serverName, javaVersion: javaVersion }, (response) => {
         if (response.status === 'ok') {
-            consoleBox.innerText += 'Java instalado correctamente.\n';
+            consoleBox.innerText += t('server.java_installed');
         } else {
-            alert('Error al instalar Java: ' + response.message);
+            alert(t('server.java_error', { message: errorText(response) }));
         }
     });
 }
@@ -330,19 +327,38 @@ function enviarComando() {
 socket.on('server_ready', async (data) => {
     const status = document.getElementById('status');
     await delay(500);
-    status.textContent = '● Servidor en línea';
+    status.textContent = t('server.connected');
     status.style.color = '#3ba55d';
+<<<<<<< Updated upstream
     const consoleBox = document.getElementById('console')
     consoleBox.innerText += `\n[Dashboard] Servidor listo! (${data.time}s)`;
     consoleBox.scrollTop = consoleBox.scrollHeight;
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+    console = document.getElementById('console')
+    console.innerText += `\n[Dashboard] Servidor listo! (${data.time}s)`;
+    console.scrollTop = consoleBox.scrollHeight;
+=======
+    const consoleBox = document.getElementById('console')
+    consoleBox.innerText += t('server.ready', { time: data.time });
+    consoleBox.scrollTop = consoleBox.scrollHeight;
+>>>>>>> Stashed changes
+=======
+    const consoleBox = document.getElementById('console')
+    consoleBox.innerText += `\n[Dashboard] Servidor listo! (${data.time}s)`;
+    consoleBox.scrollTop = consoleBox.scrollHeight;
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
     const btn = document.getElementById('btnStart');
-    btn.innerText = 'Apagar servidor';
+    btn.innerText = t('server.turn_off');
     btn.disabled = false;
 })
 
 socket.on('console_output', (msg) => {
     const consoleBox = document.getElementById('console');
-    consoleBox.innerText += (msg.line + '\n');
+    // dashboard messages carry a translation key; server output carries the raw line
+    consoleBox.innerText += ((msg.key ? t(msg.key, msg.params) : msg.line) + '\n');
     consoleBox.scrollTop = consoleBox.scrollHeight;
 })
 socket.on('system_metrics', (data) => {
@@ -350,21 +366,21 @@ socket.on('system_metrics', (data) => {
 });
 
 socket.on('server_stopped', () => {
-    document.getElementById('btnStart').innerText = 'Encender Servidor';
+    document.getElementById('btnStart').innerText = t('server.start');
     const consoleBox = document.getElementById('console');
-    consoleBox.innerText += '\n[Servidor detenido]\n';
+    consoleBox.innerText += t('server.server_stopped');
     const statusElement = document.getElementById('status');
-    statusElement.textContent = '● Servidor detenido';
+    statusElement.textContent = t('server.disconnected');
     statusElement.style.color = '#ef4444';
 });
 
 async function ipConfigure() {
     result = VanillaSwal.fire({  
-        title: 'Exponer a internet',
-        text: 'Para permitir que otros se conecten a tu servidor, necesitas exponerlo a internet. Para esto, puedes abrir los puertos de tu router o usar un servicio de túneles como playit.gg.',
-        confirmText: 'Más información',
+        title: t('server.expose_title'),
+        text: t('server.expose_text'),
+        confirmText: t('server.more_info'),
         showCancelButton: true,
-        cancelText: 'Cerrar'
+        cancelText: t('modal.close')
     }).then((result) => {
         if (result.isConfirmed) {
             window.open('https://pijadmin.xenomorphyk.one/expose', '_blank');
@@ -397,13 +413,12 @@ async function changeVersion() {
     const paperVersions = await getPaperVersions();
     const result = await VanillaSwal.fire({
     type: 'select',
-    title: 'Cambiar versión',
-    text: 'Selecciona la versión a la que deseas cambiar tu servidor:',
-    selectLabel: 'Versión',
+    title: t('server.change_version_title'),
+    text: t('server.change_version_text'),
+    selectLabel: t('server.version'),
     selectOptions: formatOptions(paperVersions),
     selectRequired: true,
-    confirmText: 'Cambiar',
-    cancelText: 'Cancelar'
+    confirmText: t('server.change')
     });
     
     if (result.isConfirmed) {
@@ -417,19 +432,19 @@ async function changeVersion() {
         const data = await res.json();
         if (data.status === 'ok') {
             VanillaSwal.fire({
-                title: 'Versión cambiada',
-                text: `La versión del servidor se ha cambiado a ${newVersion}.`,
+                title: t('server.version_changed'),
+                text: t('server.version_changed_text', { version: newVersion }),
                 icon: 'success',
-                confirmText: 'Cerrar',
+                confirmText: t('modal.close'),
                 showCancelButton: false
             });
             document.getElementById('version').textContent = newVersion;
         } else {
             VanillaSwal.fire({
-                title: 'Error al cambiar versión',
-                text: data.message,
+                title: t('server.change_version_error'),
+                text: errorText(data),
                 icon: 'error',
-                confirmText: 'Cerrar',
+                confirmText: t('modal.close'),
                 showCancelButton: false
             });
         }
@@ -440,13 +455,12 @@ async function changeSoftware() {
     const softwareOptions = ['vanilla', 'paper'];
     const result = await VanillaSwal.fire({
         type: 'select',
-        title: 'Cambiar software',
-        text: 'Selecciona el software al que deseas cambiar tu servidor:',
-        selectLabel: 'Software',
+        title: t('server.change_software_title'),
+        text: t('server.change_software_text'),
+        selectLabel: t('server.software'),
         selectOptions: formatSoftwareOptions(softwareOptions),
         selectRequired: true,
-        confirmText: 'Cambiar',
-        cancelText: 'Cancelar'
+        confirmText: t('server.change')
     });
     if (result.isConfirmed) {
         const newSoftware = result.value;
@@ -459,19 +473,19 @@ async function changeSoftware() {
         const data = await res.json();
         if (data.status === 'ok') {
             VanillaSwal.fire({
-                title: 'Software cambiado',
-                text: `El software del servidor se ha cambiado a ${newSoftware}.`,
+                title: t('server.software_changed'),
+                text: t('server.software_changed_text', { software: newSoftware }),
                 icon: 'success',
-                confirmText: 'Cerrar',
+                confirmText: t('modal.close'),
                 showCancelButton: false
             });
             document.getElementById('software').textContent = newSoftware.charAt(0).toUpperCase() + newSoftware.slice(1);
         } else {
             VanillaSwal.fire({
-                title: 'Error al cambiar software',
-                text: data.message,
+                title: t('server.change_software_error'),
+                text: errorText(data),
                 icon: 'error',
-                confirmText: 'Cerrar',
+                confirmText: t('modal.close'),
                 showCancelButton: false
             });
         }

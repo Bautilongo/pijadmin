@@ -294,6 +294,17 @@ def api_delete_server():
         return '', 500
     return '', 200
 
+def provider_error_code(e):
+    """Error code for the plain exceptions raised by the download providers, if known."""
+    message = str(e)
+    if message == 'invalid version':
+        return 'invalid_version'
+    if message.startswith('Paper servers'):
+        return 'paper_error'
+    if message.startswith('Mojang servers'):
+        return 'mojang_error'
+    return None
+
 @app.route('/api/servers/change_version', methods=['POST'])
 def api_change_version():
     data = request.get_json()
@@ -303,10 +314,10 @@ def api_change_version():
         util.del_conf_java(data['serverName'])
     except ServerCreationError as e:
         print(e)
-        return {'status': 'error', 'message': e.args[0]}, e.code
+        return {'status': 'error', 'error': e.error, 'message': e.args[0]}, e.code
     except Exception as e:
         print(e)
-        return {'status': 'error', 'message': str(e)}, 500
+        return {'status': 'error', 'error': provider_error_code(e), 'message': str(e)}, 500
     return {'status': 'ok'}
 
 @app.route('/api/servers/change_software', methods=['POST'])
@@ -317,9 +328,9 @@ def api_change_software():
         s.change_server_software(data['serverName'], data['newSoftware'])
     except ServerCreationError as e:
         print(e)
-        return {'status': 'error', 'message': e.args[0]}, e.code
+        return {'status': 'error', 'error': e.error, 'message': e.args[0]}, e.code
     except Exception as e:
-        return {'status': 'error', 'message': str(e)}, 500
+        return {'status': 'error', 'error': provider_error_code(e), 'message': str(e)}, 500
     return {'status': 'ok'}
 
 @pages.route('/server/<server_name>')
@@ -381,28 +392,114 @@ def handle_start(data):
             
             jar_path = server_path / 'server.jar'
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+        try:
+            assert(jar_path.exists())
+        except AssertionError as e:
+            return {'status': 'error', 'message': str(e)}
+=======
+>>>>>>> Stashed changes
             try:
                 assert(jar_path.exists())
             except AssertionError as e:
                 return {'status': 'error', 'message': str(e)}
+<<<<<<< Updated upstream
 
             clients_emit('console_output', {'data': f'[Dashboard] Iniciando {jar_path.name}...\n'}, server_name)
+
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+
+            clients_emit('console_output', {'data': f'[Dashboard] Iniciando {jar_path.name}...\n'}, server_name)
+
+<<<<<<< HEAD
+        java_ = java.get_java(server_name)
+        print(java_)
+        if java_ == True:
+            return {'status': 'error', 'message': 'Custom installation is not implemented yet'}
+        if java_[1] is None:
+            return {'status': 'installation_needed', 'message': f'java SDK v{java_[0]} needs to be installed', 'java_version': java_[0]}  # pedir confirmación de instalación
+        if java_[1] is not None:
+            if not java_[1].exists():
+                return {'status': 'error', 'message': f'Java path {java_[1]} does not exist'}
+        return confirm_start(server_name, str(java_[1]))
+=======
+            try:
+                assert(jar_path.exists())
+            except AssertionError:
+                return {'status': 'error', 'error': 'missing_jar', 'message': f'{jar_path.name} not found'}
+
+            clients_emit('console_output', {'key': 'console.starting_file', 'params': {'file': jar_path.name}}, server_name)
 
             java_ = java.get_java(server_name)
             print(java_)
             if java_ == True:
+                return {'status': 'error', 'error': 'custom_java', 'message': 'Custom installation is not implemented yet'}
+=======
+>>>>>>> Stashed changes
+            java_ = java.get_java(server_name)
+            print(java_)
+            if java_ == True:
                 return {'status': 'error', 'message': 'Custom installation is not implemented yet'}
+<<<<<<< Updated upstream
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
             if java_[1] is None:
                 return {'status': 'installation_needed', 'message': f'java SDK v{java_[0]} needs to be installed', 'java_version': java_[0]}  # pedir confirmación de instalación
             if java_[1] is not None:
                 if not java_[1].exists():
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+                    return {'status': 'error', 'error': 'java_path_missing', 'params': {'path': str(java_[1])}, 'message': f'Java path {java_[1]} does not exist'}
+            return _confirm_start(server_name, str(java_[1]))
+        else:
+            start_soulshale_server(server_name)
+>>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
                     return {'status': 'error', 'message': f'Java path {java_[1]} does not exist'}
             return _confirm_start(server_name, str(java_[1]))
         else:
             start_soulshale_server(server_name)
+<<<<<<< Updated upstream
+=======
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
     else:
-        clients_emit('console_output', {'data': '[Dashboard] El servidor ya estaba en ejecución.\n'}, server_name)
-        return {'status': 'error', 'message': 'server was already in execution'}
+        clients_emit('console_output', {'key': 'console.already_running'}, server_name)
+        return {'status': 'error', 'error': 'already_running', 'message': 'server was already in execution'}
+
+def start_soulshale_server(server_name):
+    global process, monitor
+    exe_path = SERVERS_DIR / ('server.' + server_name) / 'server.exe'
+    # Ejecutar directamente el .exe
+    proc = subprocess.Popen(
+        [str(exe_path)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+        cwd=exe_path.parent,
+        encoding='utf-8',
+        errors='replace'
+    )
+    status[proc.pid] = 0.5
+    process[server_name] = proc
+    monitor = {server_name: psutil.Process(proc.pid)}
+    emitir_estado_servidor(server_name, proc)
+    
+    # Usar la función propia de SocketIO para tareas en segundo plano
+    socketio.start_background_task(stream_server_logs, server_name, proc)
+    socketio.start_background_task(transmitir_metricas, server_name, proc)
+
+    return {'status': 'ok'}
+
 
 def start_soulshale_server(server_name):
     global process, monitor
@@ -438,8 +535,21 @@ def install_java(data):
     try:
         java_path = java.install_java(java_version, server_name)
         if not java_path:
+<<<<<<< Updated upstream
             return {'status': 'error', 'message': f'Java installation failed'}
+<<<<<<< Updated upstream
         return _confirm_start(server_name, str(java_path))
+=======
+<<<<<<< HEAD
+        return confirm_start(server_name, str(java_path))
+=======
+            return {'status': 'error', 'error': 'java_install_failed', 'message': 'Java installation failed'}
+        return _confirm_start(server_name, str(java_path))
+>>>>>>> Stashed changes
+=======
+        return _confirm_start(server_name, str(java_path))
+>>>>>>> d711ba17f34b168b3e2a7281626ae80aac832e3c
+>>>>>>> Stashed changes
     except Exception as e:
         return {'status': 'error', 'message': str(e)}
 
@@ -482,11 +592,11 @@ def stop_server(data):
 
     server_process = process[server_name]
     if server_process is None or server_process.poll() is not None: # type: ignore
-        clients_emit('console_output', {'data': '[Dashboard] No hay servidor en ejecución.\n'}, server_name)
+        clients_emit('console_output', {'key': 'console.not_running'}, server_name)
         emitir_estado_servidor(server_name, server_process)
         return
 
-    clients_emit('console_output', {'data': '[Dashboard] Deteniendo servidor...\n'}, server_name)
+    clients_emit('console_output', {'key': 'console.stopping'}, server_name)
     assert(isinstance(server_process, subprocess.Popen))
 
     try:
@@ -531,7 +641,7 @@ def handle_command(data):
             server_process.stdin.flush()
         except (BrokenPipeError, OSError) as e:
             print(f"Error enviando comando: {e}")
-            clients_emit('console_output', {'data': f"[Error enviando comando: {e}]\n"}, server_name)
+            clients_emit('console_output', {'key': 'console.command_error', 'params': {'error': str(e)}}, server_name)
 
 if __name__ == '__main__':
     if not app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
