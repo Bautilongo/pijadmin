@@ -247,8 +247,8 @@ def api_get_versions(software):
             return {'versions': versions, 'channels': channels}
         
         elif software == 'soulshale':
-            versions = soulshale.get_versions()
-            return {'versions': versions}
+            versions, channels = soulshale.get_versions()
+            return {'versions': versions, 'channels': channels}
         
         else:
             return {'error': 'Unknown software'}, 400
